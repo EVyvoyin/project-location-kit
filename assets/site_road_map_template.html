@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100vh; filter: grayscale(1) contrast(1.08) brightness(1.02); }
+  #ov { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  #ov svg { display: block; width: 1400px; height: 900px; }
+  .legend { position: absolute; right: 24px; bottom: 24px; z-index: 6; background: rgba(255,255,255,.93);
+    border: 1px solid #cfcfcf; border-radius: 6px; padding: 11px 14px; font-size: 12px; color: #333;
+    box-shadow: 0 3px 14px rgba(0,0,0,.28); line-height: 2; }
+  .legend b { display: block; font-size: 12px; color: #222; margin-bottom: 3px; letter-spacing: 1px; }
+  .sw { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 9px; }
+  .sw.o { border-top: 5px solid #ff7a18; }
+  .sw.p { border-top: 5px solid #6d3fd6; }
+  .sw.s { width: 11px; height: 11px; border-radius: 50%; background: #dc2626; border: 2px solid #fff; box-sizing: border-box; }
+  .title { position: absolute; left: 0; top: 0; z-index: 6; color: #fff; font-size: 15px; font-weight: 700;
+    letter-spacing: 1px; padding: 14px 70px 18px 24px;
+    background: linear-gradient(90deg, rgba(0,0,0,.62), rgba(0,0,0,0));
+    text-shadow: 0 1px 4px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.8); }
+  .title span { display: block; font-size: 11.5px; font-weight: 400; margin-top: 4px; color: #ffd9a8; }
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="map"></div>
+<div id="ov">
+<svg viewBox="0 0 1400 900" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- __SVG_ROADS__：每条路画两遍（白色描边 + 彩色线），高速用紫 #6d3fd6，干道用橙 #ff7a18 -->
+__SVG_ROADS__
+  </g>
+
+  <!-- 路名标签：paint-order + 白色描边保证灰度底图上可读 -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" paint-order="stroke fill" stroke="rgba(255,255,255,.95)" stroke-width="3.5" stroke-linejoin="round">
+__SVG_LABELS__
+  </g>
+
+  <!-- SITE -->
+  <circle cx="__SITE_X__" cy="__SITE_Y__" r="34" fill="rgba(220,38,38,.16)"/>
+  <circle cx="__SITE_X__" cy="__SITE_Y__" r="21" fill="#dc2626" stroke="#fff" stroke-width="3"/>
+  <text x="__SITE_X__" y="__SITE_Y_PLUS5__" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.5" font-weight="700" fill="#fff" letter-spacing="1">SITE</text>
+</svg>
+</div>
+<div class="title">__TITLE__<span>__SUBTITLE__</span></div>
+<div class="legend">
+  <b>图例</b>
+  <div><span class="sw o"></span>对外交通干道 / 进场道路</div>
+  <div><span class="sw p"></span>高速公路</div>
+  <div><span class="sw s"></span>场地 SITE</div>
+</div>
+<script>
+  var map = new TMap.Map('map', {
+    zoom: __ZOOM__,
+    center: new TMap.LatLng(__CENTER__),
+    baseMap: { type: 'satellite' },
+  });
+</script>
+</body>
+</html>

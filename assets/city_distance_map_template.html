@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+  #map { width: 100%; height: 100vh; }
+  .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 10; padding: 18px 26px 26px;
+    background: linear-gradient(180deg, rgba(9,30,58,.93) 0%, rgba(9,30,58,.70) 60%, rgba(9,30,58,0) 100%);
+    color: #fff; pointer-events: none; }
+  .topbar h1 { margin: 0; font-size: 22px; letter-spacing: 1px; font-weight: 700; }
+  .topbar .sub { margin-top: 6px; font-size: 13px; color: #b9d4f0; letter-spacing: .5px; }
+  .legend { position: absolute; top: 104px; left: 24px; z-index: 11; background: rgba(255,255,255,.95);
+    border: 1px solid #d8e2ee; border-radius: 10px; padding: 12px 15px; font-size: 12px; color: #33445c;
+    box-shadow: 0 4px 18px rgba(15,40,80,.16); line-height: 1.95; }
+  .legend b { display: block; font-size: 12px; color: #0f2a4a; margin-bottom: 4px; letter-spacing: .5px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 8px; }
+  .dot.core { background: #d92d20; box-shadow: 0 0 0 3px rgba(217,45,32,.18); }
+  .dot.city { background: #1d4ed8; }
+  .ln { display: inline-block; width: 18px; height: 0; border-top: 3px solid #e07a3f; vertical-align: middle; margin-right: 8px; }
+  .bottombar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; color: #fff;
+    background: linear-gradient(0deg, rgba(9,30,58,.96) 0%, rgba(9,30,58,.90) 68%, rgba(9,30,58,0) 100%);
+    padding: 38px 46px 20px; pointer-events: none; }
+  .bottombar .main { font-size: 16px; line-height: 1.75; font-weight: 600; letter-spacing: .3px; max-width: 1150px; }
+  .bottombar .main em { font-style: normal; color: #ffd08a; }
+  .bottombar .note { margin-top: 9px; font-size: 11.5px; color: #a8c2dd; text-align: right; }
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="map"></div>
+<div class="topbar">
+  <h1>__TITLE__</h1>
+  <div class="sub">__SUBTITLE__</div>
+</div>
+<div class="legend">
+  <b>图例</b>
+  <div><span class="dot core"></span>核心节点：__CORE_NAME__</div>
+  <div><span class="dot city"></span>参照城市</div>
+  <div><span class="ln"></span>距离示意连线</div>
+</div>
+<div class="bottombar">
+  <div class="main">__MAIN_TEXT__</div>
+  <div class="note">__NOTE__</div>
+</div>
+<script>
+  // CITIES: { name, pos:[lat,lng], dist:'约150KM', mid:[lat,lng]（距离标签位置）, dy:垂直微调 }
+  const CORE = new TMap.LatLng(__CORE_LATLNG__);
+  const CITIES = __CITIES_JS__;
+
+  const map = new TMap.Map('map', {
+    zoom: __ZOOM__,
+    center: new TMap.LatLng(__CENTER__),
+  });
+
+  new TMap.MultiPolyline({
+    map: map,
+    styles: {
+      line: new TMap.PolylineStyle({
+        color: 'rgba(224,122,63,0.88)',
+        width: 3,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.9)',
+        lineCap: 'round',
+      }),
+    },
+    geometries: CITIES.map(function (c, i) {
+      return { id: 'line' + i, styleId: 'line', paths: [CORE, new TMap.LatLng(c.pos[0], c.pos[1])] };
+    }),
+  });
+
+  function icon(fill, r, ring) {
+    const size = r * 2 + 12;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '">' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + (r + 5) + '" fill="' + ring + '"/>' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="' + fill + '" stroke="#ffffff" stroke-width="2.5"/>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  const coreSize = 34, citySize = 28;
+  new TMap.MultiMarker({
+    map: map,
+    styles: {
+      core: new TMap.MarkerStyle({ width: coreSize, height: coreSize, src: icon('#d92d20', 11, 'rgba(217,45,32,0.22)'), anchor: { x: coreSize / 2, y: coreSize / 2 } }),
+      city: new TMap.MarkerStyle({ width: citySize, height: citySize, src: icon('#1d4ed8', 8, 'rgba(29,78,216,0.20)'), anchor: { x: citySize / 2, y: citySize / 2 } }),
+    },
+    geometries: [{ id: 'core', styleId: 'core', position: CORE }].concat(
+      CITIES.map(function (c, i) { return { id: 'c' + i, styleId: 'city', position: new TMap.LatLng(c.pos[0], c.pos[1]) }; })
+    ),
+  });
+
+  const labelStyles = {
+    coreName: new TMap.LabelStyle({ color: '#9f1c10', size: 18, offset: { x: 0, y: -30 }, angle: 0 }),
+    cityName: new TMap.LabelStyle({ color: '#123a7a', size: 16, offset: { x: 0, y: -26 }, angle: 0 }),
+  };
+  CITIES.forEach(function (c, i) {
+    labelStyles['d' + i] = new TMap.LabelStyle({ color: '#a3400c', size: 15, offset: { x: 0, y: c.dy || 0 }, angle: 0 });
+  });
+  const labelGeoms = [{ id: 'ln0', styleId: 'coreName', position: CORE, content: '__CORE_NAME__' }]
+    .concat(CITIES.map(function (c, i) { return { id: 'ln' + (i + 1), styleId: 'cityName', position: new TMap.LatLng(c.pos[0], c.pos[1]), content: c.name }; }))
+    .concat(CITIES.map(function (c, i) { return { id: 'ld' + i, styleId: 'd' + i, position: new TMap.LatLng(c.mid[0], c.mid[1]), content: c.dist }; }));
+  new TMap.MultiLabel({ map: map, styles: labelStyles, geometries: labelGeoms });
+</script>
+</body>
+</html>
